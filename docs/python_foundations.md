@@ -158,3 +158,284 @@ When constructing backend systems, you must make trade-offs on dependencies and 
 ### HTTP Clients: HTTPX vs. Requests
 *   **Requests:** Simple but synchronous. If you call `requests.get()` inside an async coroutine, it blocks the entire OS thread executing the event loop. The server will freeze and handle requests one-at-a-time.
 *   **HTTPX:** Standard async HTTP client library. Supports identical syntax to `requests` but runs asynchronously (`await httpx.get()`), yielding control back to the event loop during network waits.
+
+---
+
+## 8. Data Types, Collections & Dates
+
+Transitioning from Java's strong typing to Python's dynamic (but optionally hinted) type system requires understanding the built-in primitives and structures.
+
+### Data Types
+*   **Integers (`int`):** Unlike Java's 32-bit `int` or 64-bit `long`, Python 3's `int` has **arbitrary precision**. It automatically scales to hold as large a number as memory permits.
+*   **Floats (`float`):** Equivalent to Java's `double` (IEEE 754 double precision).
+*   **Strings (`str`):** Strings are immutable (like Java). Modern Python heavily uses **f-strings** for interpolation, which are faster and more readable than `String.format()`.
+    ```python
+    user_id = 42
+    print(f"Fetching profile for user: {user_id}")
+    ```
+
+### Collections
+*   **Lists (`list`):** Equivalent to Java's `ArrayList`. Dynamically sized arrays.
+    ```python
+    items: list[str] = ["apple", "banana"]
+    items.append("cherry")
+    ```
+*   **Dictionaries (`dict`):** Equivalent to Java's `HashMap` or `LinkedHashMap` (since Python 3.7, dicts preserve insertion order).
+    ```python
+    user_map: dict[str, int] = {"alice": 1, "bob": 2}
+    ```
+*   **Sets (`set`):** Equivalent to `HashSet`. Useful for O(1) membership testing and deduplication.
+    ```python
+    unique_ids: set[int] = {1, 2, 2, 3} # Evaluates to {1, 2, 3}
+    ```
+*   **Tuples (`tuple`):** Immutable sequences. Often used for returning multiple values from a function, replacing the need for simple DTO classes.
+    ```python
+    def get_coordinates() -> tuple[float, float]:
+        return 40.7128, -74.0060
+    
+    lat, lng = get_coordinates() # Unpacking
+    ```
+
+### Dates and Times (`datetime`)
+Python's standard `datetime` module is the equivalent of `java.time`.
+*   **Timezone Awareness:** By default, `datetime.now()` is "naive" (lacks timezone info). Always use timezone-aware dates in backend systems using `datetime.now(timezone.utc)`.
+*   **ISO Formatting:**
+    ```python
+    from datetime import datetime, timezone
+    
+    now = datetime.now(timezone.utc)
+    iso_str = now.isoformat() # "2026-07-05T12:00:00+00:00"
+    parsed = datetime.fromisoformat(iso_str)
+    ```
+
+---
+
+## 9. Exception Handling & Error Management
+
+### EAFP vs. LBYL
+Java often favors **LBYL** (Look Before You Leap): checking if a file exists before opening it.
+Python strongly favors **EAFP** (Easier to Ask for Forgiveness than Permission): just try to open the file and catch the exception if it fails. It's faster and avoids race conditions.
+
+```python
+# Pythonic EAFP
+try:
+    value = my_dict["key"]
+except KeyError:
+    value = "default_value"
+```
+
+### Try / Except / Else / Finally
+Python offers an `else` block in exception handling, which runs *only* if no exception was raised.
+```python
+try:
+    result = perform_risky_operation()
+except ValueError as e:
+    logger.error(f"Validation failed: {e}")
+else:
+    # Runs only if no exception occurred. 
+    # Better than putting this inside the try block, 
+    # as it limits the scope of what we are catching.
+    logger.info("Operation successful")
+finally:
+    # Always runs (like Java)
+    cleanup_resources()
+```
+
+### Exception Chaining
+Like Java's `new RuntimeException("msg", cause)`, Python uses `raise ... from ...` to chain exceptions while preserving tracebacks.
+```python
+try:
+    1 / 0
+except ZeroDivisionError as e:
+    raise ValueError("Invalid mathematical operation") from e
+```
+
+### Context Managers (`with`)
+The `with` statement is the equivalent of Java's `try-with-resources`. It ensures `__enter__` and `__exit__` magic methods are called, guaranteeing resource cleanup even if exceptions occur.
+*   *Code Reference:* [session.py](../src/infrastructure/database/session.py) utilizes `async with` for database connections.
+
+---
+
+## 10. I/O, Files, and Networking
+
+### File Handling with `pathlib`
+Modern Python uses `pathlib` for object-oriented path manipulations instead of the older `os.path`.
+```python
+from pathlib import Path
+
+# Create path object
+file_path = Path("/tmp/data.txt")
+
+# Write to file (synchronously)
+file_path.write_text("Hello, World!")
+
+# Safely read with Context Manager
+with file_path.open("r") as f:
+    content = f.read()
+```
+
+### Networking (`httpx`)
+While `urllib` is built-in, `httpx` is the standard third-party library for HTTP requests in 2026, offering both synchronous and asynchronous clients (equivalent to Java 11+ `HttpClient`).
+*   *Code Reference:* [github_client.py](../src/infrastructure/external/github_client.py#L18-L23) uses `httpx.AsyncClient` within an `async with` block for efficient connection pooling.
+
+---
+
+## 11. Concurrency: Threading, Multiprocessing, and Async
+
+Java developers are used to spinning up OS threads for concurrent tasks. In Python, you must choose the right concurrency model based on the workload constraint (CPU vs. I/O).
+
+1.  **`asyncio` (I/O Bound, Single Thread):**
+    *   **Use case:** Network calls, database queries, file reading.
+    *   **How it works:** Single OS thread, event loop switches context when it hits an `await`.
+    *   **Java equivalent:** WebFlux / Project Reactor.
+    *   **Example:** `await asyncio.gather(fetch_user(), fetch_orders())` runs both concurrently on one thread.
+
+2.  **`threading` (I/O Bound, Multiple Threads):**
+    *   **Use case:** Blocking legacy libraries (e.g., standard `requests`) that don't support `async/await`.
+    *   **Caveat:** The GIL prevents multiple threads from executing Python code simultaneously. It only yields during blocking C-level I/O. 
+
+3.  **`multiprocessing` (CPU Bound):**
+    *   **Use case:** Heavy math, image processing, machine learning inference.
+    *   **How it works:** Spawns entirely new OS processes. Each process gets its own memory space and its own GIL.
+    *   **Java equivalent:** Not directly analogous to Threads; closer to spawning separate JVM workers.
+
+---
+
+## 12. Object-Oriented Programming (OOP)
+
+Python's object system is highly dynamic compared to Java's rigid, compiled structures.
+
+### Magic Methods (Dunder Methods)
+Instead of overriding inherited methods from `Object` like `toString()` or `equals()`, Python uses "Double Underscore" methods.
+*   `__init__(self)`: Constructor.
+*   `__str__(self)`: Equivalent to `toString()`. Used for readable output.
+*   `__repr__(self)`: Used for debugging, ideally returning a string that could recreate the object.
+*   `__eq__(self, other)`: Equivalent to `equals()`. Overrides the `==` operator.
+
+### `classmethod` and `staticmethod`
+*   **`@classmethod`:** Receives the class itself (`cls`) as the first argument instead of the instance (`self`). Excellent for alternative constructors (like `Factory.create(...)`).
+*   **`@staticmethod`:** Receives neither `self` nor `cls`. Similar to Java's `public static` methods.
+
+```python
+class User:
+    def __init__(self, name: str):
+        self.name = name
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "User":
+        return cls(name=data["name"])
+```
+
+### Multiple Inheritance & MRO
+Unlike Java (which only allows multiple interface implementation), Python allows multiple class inheritance. Method conflicts are resolved using the **Method Resolution Order (MRO)**, tracing the graph from left-to-right, depth-first.
+
+---
+
+## 13. Functional Programming
+
+Python treats functions as first-class citizens: they can be passed as arguments, returned from other functions, and assigned to variables.
+
+### First-Class Functions & Lambdas
+```python
+def add(a: int, b: int) -> int: return a + b
+
+# Assigning to a variable
+operation = add
+print(operation(2, 3)) # 5
+
+# Lambdas (Anonymous functions)
+multiply = lambda x, y: x * y
+```
+
+### Map, Filter, and Comprehensions
+While Python supports `map` and `filter`, **Comprehensions** are the more "Pythonic" equivalent to Java Streams.
+
+```python
+numbers = [1, 2, 3, 4, 5]
+
+# Java Stream equivalent: numbers.stream().filter(n -> n % 2 != 0).map(n -> n * n).collect(Collectors.toList())
+# Pythonic List Comprehension:
+squares_of_odds = [n * n for n in numbers if n % 2 != 0]
+
+# Dictionary Comprehension
+squared_dict = {n: n * n for n in numbers}
+```
+
+---
+
+## 14. Software Patterns in Python
+
+Because Python has first-class functions and dynamic typing, many GoF (Gang of Four) patterns are much simpler than their Java equivalents.
+
+### 1. Strategy Pattern
+Instead of defining an interface and multiple implementing classes, you can simply pass functions.
+```python
+from typing import Callable
+
+# The "Strategy" is just a Callable signature
+DiscountStrategy = Callable[[float], float]
+
+def no_discount(price: float) -> float: return price
+def half_off(price: float) -> float: return price * 0.5
+
+class ShoppingCart:
+    def __init__(self, strategy: DiscountStrategy):
+        self.strategy = strategy
+
+    def checkout(self, amount: float) -> float:
+        return self.strategy(amount)
+
+cart = ShoppingCart(half_off)
+```
+
+### 2. Factory Pattern
+Factories can be implemented using a simple dictionary registry mapping enums/strings to classes or functions.
+```python
+class PDFParser: pass
+class CSVParser: pass
+
+PARSER_REGISTRY = {
+    "pdf": PDFParser,
+    "csv": CSVParser
+}
+
+def get_parser(file_type: str):
+    parser_class = PARSER_REGISTRY.get(file_type)
+    if not parser_class:
+        raise ValueError(f"Unknown type: {file_type}")
+    return parser_class()
+```
+
+### 3. Observer Pattern
+Can be built simply using lists of callables.
+```python
+class EventDispatcher:
+    def __init__(self):
+        self._listeners = []
+
+    def subscribe(self, listener: Callable[[str], None]):
+        self._listeners.append(listener)
+
+    def dispatch(self, event: str):
+        for listener in self._listeners:
+            listener(event)
+```
+
+---
+
+## 15. Debugging and Memory Profiling
+
+### Debugging with `pdb`
+Python's built-in debugger. You can drop into a REPL anywhere in your execution.
+```python
+import pdb; pdb.set_trace()
+# Or in Python 3.7+:
+breakpoint()
+```
+This pauses execution and provides an interactive terminal to inspect variables.
+
+### Memory Management & Leaks
+Even with Reference Counting, Python can leak memory if there are lingering references (like appending to a global list indefinitely).
+*   **`sys.getsizeof(obj)`:** Checks the byte-size of an object.
+*   **`tracemalloc`:** Built-in module to trace memory allocations, incredibly useful for finding where memory is being consumed in a long-running process.
+*   **`gc`:** The `gc` module allows manual interaction with the cyclical garbage collector (e.g., `gc.collect()`).
