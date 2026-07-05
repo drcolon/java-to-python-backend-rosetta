@@ -48,7 +48,7 @@ Instead of Spring Boot's multi-threaded execution or `CompletableFuture.allOf()`
     CompletableFuture.allOf(userFuture, signalsFuture).join();
     ```
 *   **Python:**
-    See [enrichment_service.py:L45-71](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/application/enrichment_service.py#L45-L71) for the actual implementation using `await` and exception handling for graceful degradation of external signals without blocking the thread pool.
+    See [enrichment_service.py:L45-71](../src/application/enrichment_service.py#L45-L71) for the actual implementation using `await` and exception handling for graceful degradation of external signals without blocking the thread pool.
 
 ---
 
@@ -68,7 +68,7 @@ Python embraces "Duck Typing" ("if it walks like a duck, and quacks like a duck,
 
 ### In-Code Comparison
 *   **The Interface (Protocol):** 
-    Defined in [ports.py:L17-29](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/domain/ports.py#L17-L29) using `@runtime_checkable` and `Protocol`.
+    Defined in [ports.py:L17-29](../src/domain/ports.py#L17-L29) using `@runtime_checkable` and `Protocol`.
 *   **The Implementation (Adapter):** 
     Defined in `src/infrastructure/database/user_repository.py`. Notice how there is no reference to `UserRepository` in the class declaration:
     ```python
@@ -103,7 +103,7 @@ graph TD
 
 ### In-Code Comparison
 Compare Spring constructor injection to FastAPI functional wiring:
-*   **DI Declaration:** Configured dynamically in [dependencies.py:L47-52](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/presentation/dependencies.py#L47-L52), injecting the database session and HTTP client directly into the core Use Case layer.
+*   **DI Declaration:** Configured dynamically in [dependencies.py:L47-52](../src/presentation/dependencies.py#L47-L52), injecting the database session and HTTP client directly into the core Use Case layer.
 *   **Endpoint Usage:** Wire it up directly in the routing controller (e.g., `src/presentation/routes.py`):
     ```python
     @router.get("/context/{user_id}")
@@ -127,7 +127,7 @@ Python has **no checked exceptions**. All exceptions are unchecked (inheriting f
 *   **Idiom:** EAFP (Easier to Ask Forgiveness than Permission). Instead of checking if a key exists in a dictionary, we access it directly inside a `try/except` block.
 
 ### In-Code Comparison
-*   **Defining Domain Exceptions:** We subclass standard `Exception` without signature pollution. See [enrichment_service.py:L17-20](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/application/enrichment_service.py#L17-L20).
+*   **Defining Domain Exceptions:** We subclass standard `Exception` without signature pollution. See [enrichment_service.py:L17-20](../src/application/enrichment_service.py#L17-L20).
 *   **Mapping to HTTP Status Codes:** In Spring, you'd use `@ControllerAdvice` or `@ExceptionHandler`. In FastAPI, we catch the domain exception in middleware or an exception handler to translate it to HTTP 404:
     ```python
     @app.exception_handler(UserNotFoundError)

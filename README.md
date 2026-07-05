@@ -59,10 +59,9 @@ Modern Python has moved away from slow, legacy tools. This project utilizes the 
 
 To help you learn the idiomatic Python style, we have extracted deep-dive conceptual mappings and foundations into dedicated sub-documents:
 
-*   [**Python vs. Java Rosetta Stone**](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/docs/rosetta_stone.md): A detailed, diagram-backed mapping comparing the execution models, typing systems, dependency injection, and exception handling of both runtimes.
-*   [**Foundational Python Concepts & Alternatives**](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/docs/python_foundations.md): An overview of core language details (GIL, Type Hints, EAFP), the libraries chosen, and alternative implementation choices (e.g., Pydantic vs. dataclasses, HTTPX vs. Requests).
-
-*   [**Architecture, Decisions, Patterns, and Build Order**](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/docs/building_and_patterns.md): A guide on the software engineering lifecycle of this microservice, including details on decoupling design patterns, step-by-step build phases, test design, and request observability.
+*   [**Python vs. Java Rosetta Stone**](docs/rosetta_stone.md): A detailed, diagram-backed mapping comparing the execution models, typing systems, dependency injection, and exception handling of both runtimes.
+*   [**Foundational Python Concepts & Alternatives**](docs/python_foundations.md): An overview of core language details (GIL, Type Hints, EAFP), the libraries chosen, and alternative implementation choices (e.g., Pydantic vs. dataclasses, HTTPX vs. Requests).
+*   [**Architecture, Decisions, Patterns, and Build Order**](docs/building_and_patterns.md): A guide on the software engineering lifecycle of this microservice, including details on decoupling design patterns, step-by-step build phases, test design, and request observability.
 
 ---
 

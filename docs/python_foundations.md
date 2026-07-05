@@ -18,7 +18,7 @@ The GIL is a mutex in the CPython implementation that ensures only one thread ex
 Python is dynamically typed at runtime, but modern enterprise development relies on **Type Hints** (introduced in PEP 484) to verify correctness before deployment.
 *   Types are not enforced at runtime by Python itself; they act as metadata.
 *   We use `mypy` to statically analyze the types across the project, similar to running a Java compiler checker.
-*   *Interactive Link:* Check how types are declared in models like [models.py:L33-40](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/domain/models.py#L33-L40).
+*   *Interactive Link:* Check how types are declared in models like [models.py:L33-40](../src/domain/models.py#L33-L40).
 
 ### Idioms: EAFP vs. LBYL
 *   **LBYL (Look Before You Leap):**
@@ -54,7 +54,7 @@ The Python SQL Toolkit and Object Relational Mapper (ORM).
 ### Pydantic
 Data validation and settings management using Python type hinting.
 *   **Key Advantage:** Enforces type hints at runtime and provides user-friendly errors when data is invalid.
-*   *Interactive Link:* See Pydantic models in [models.py:L27-31](file:///Users/danielcm/Documents/leraning/python-swe/context-enrichment-svc/src/domain/models.py#L27-L31).
+*   *Interactive Link:* See Pydantic models in [models.py:L27-31](../src/domain/models.py#L27-L31).
 
 ### HTTPX
 A fully featured HTTP client for Python 3, which provides sync and async APIs.
